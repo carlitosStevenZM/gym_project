@@ -1,6 +1,6 @@
 # Backend status
 
-Last updated: 2026-11-17
+Last updated: 2026-11-27
 
 ## Current phase
 
@@ -39,10 +39,13 @@ Backend project bootstrap.
   `RoutineSession`.
 - Registered the models through `app/infrastructure/models/__init__.py`.
 - Verified the four tables and their mappers with SQLAlchemy.
+- Added the `AuthIdentity` model with its foreign key, relationship, unique constraints and check constraints.
+- Registered `AuthIdentity` in `app/infrastructure/models/__init__.py`.
+- Verified the account models with Ruff.
 
 ## Current task
 
-Understand and review the representative SQLAlchemy models before implementing the remaining tables.
+Study and review the `AuthIdentity` relationships, constraints and check constraints before implementing the remaining tables.
 
 ## Next tasks
 
