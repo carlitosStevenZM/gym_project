@@ -5,9 +5,11 @@ from typing import TYPE_CHECKING
 from uuid import UUID, uuid4
 
 from sqlalchemy import (
+    Boolean,
     CheckConstraint,
     DateTime,
     ForeignKey,
+    SmallInteger,
     Text,
     UniqueConstraint,
     func,
@@ -54,6 +56,13 @@ class AppUser(Base):
     sessions: Mapped[list[RoutineSession]] = relationship(back_populates="user")
 
     auth_identities: Mapped[list[AuthIdentity]] = relationship(back_populates="user")
+    password_reset_tokens: Mapped[list[PasswordResetToken]] = relationship(
+        back_populates="user"
+    )
+    user_settings: Mapped[UserSettings] = relationship(
+        back_populates="user",
+        uselist=False,
+    )
 
 
 class AuthIdentity(Base):
@@ -89,6 +98,57 @@ class AuthIdentity(Base):
     provider: Mapped[str] = mapped_column(Text, nullable=False)
     provider_subject: Mapped[str | None] = mapped_column(Text)
     password_hash: Mapped[str | None] = mapped_column(Text)
-    last_login_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    last_login_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
 
     user: Mapped[AppUser] = relationship(back_populates="auth_identities")
+
+
+class PasswordResetToken(Base):
+    __tablename__ = "password_reset_token"
+
+    id: Mapped[UUID] = mapped_column(
+        PostgresUUID(as_uuid=True), primary_key=True, default=uuid4
+    )
+    user_id: Mapped[UUID] = mapped_column(
+        ForeignKey("app_user.id", ondelete="CASCADE"), nullable=False
+    )
+    token_hash: Mapped[str] = mapped_column(Text, unique=True, nullable=False)
+    expires_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False
+    )
+    used_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+
+    user: Mapped[AppUser] = relationship(back_populates="password_reset_tokens")
+
+
+class UserSettings(Base):
+    __tablename__ = "user_settings"
+
+    user_id: Mapped[UUID] = mapped_column(
+        PostgresUUID(as_uuid=True),
+        ForeignKey("app_user.id", ondelete="CASCADE"),
+        primary_key=True,
+        nullable=False,
+    )
+    default_rest_seconds: Mapped[int] = mapped_column(
+        SmallInteger,
+        nullable=False,
+    )
+    rest_timer_enabled: Mapped[bool] = mapped_column(
+        Boolean,
+        nullable=False,
+    )
+    weight_unit: Mapped[str] = mapped_column(Text, nullable=False)
+    locale: Mapped[str] = mapped_column(Text, nullable=False)
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+        onupdate=func.now(),
+        nullable=False,
+    )
+
+    user: Mapped[AppUser] = relationship(back_populates="user_settings")

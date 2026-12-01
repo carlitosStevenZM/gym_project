@@ -1,4 +1,9 @@
-from app.infrastructure.models.account import AppUser, AuthIdentity
+from app.infrastructure.models.account import (
+    AppUser,
+    AuthIdentity,
+    PasswordResetToken,
+    UserSettings,
+)
 from app.infrastructure.models.base import Base
 from app.infrastructure.models.catalog import MuscleGroup
 from app.infrastructure.models.planning import Routine
@@ -9,6 +14,8 @@ __all__ = [
     "AuthIdentity",
     "Base",
     "MuscleGroup",
+    "PasswordResetToken",
     "Routine",
     "RoutineSession",
+    "UserSettings",
 ]

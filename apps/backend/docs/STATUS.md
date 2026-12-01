@@ -44,6 +44,10 @@ Backend project bootstrap.
 - Verified the account models with Ruff.
 - Defined and documented the explicit `ON DELETE` policy for every foreign key.
 - Updated the data model, backend development rules and SRS with the foreign-key deletion policy (D51).
+- Added the `PasswordResetToken` model with its unique token hash, expiry and user relationship.
+- Added the `UserSettings` model as a one-to-one child of `AppUser`.
+- Registered `PasswordResetToken` and `UserSettings` in `app/infrastructure/models/__init__.py`.
+- Verified all seven registered tables and their mappers.
 
 ## Current task
 
@@ -51,9 +55,8 @@ Implement the remaining SQLAlchemy models from `DATA-MODEL.md` using the documen
 
 ## Next tasks
 
-1. Implement the remaining SQLAlchemy models from `DATA-MODEL.md`.
-2. Verify the complete model metadata through Alembic.
-3. Create the initial Alembic migration.
+1. Verify the complete model metadata through Alembic.
+2. Create the initial Alembic migration.
 
 ## Important rules
 
@@ -80,6 +83,7 @@ Implement the remaining SQLAlchemy models from `DATA-MODEL.md` using the documen
 
 ## Handoff
 
-The representative models and `AuthIdentity` are registered in `Base.metadata`. The nullability,
-constraints and `ON DELETE` policies are now documented. Implement the remaining models before
-creating the initial Alembic migration. Update this file after completing each task.
+The representative models, `AuthIdentity`, `PasswordResetToken` and `UserSettings` are registered in
+`Base.metadata`, with seven tables verified. The nullability, constraints and `ON DELETE` policies
+are documented. Implement the remaining models before creating the initial Alembic migration.
+Update this file after completing each task.
