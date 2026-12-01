@@ -49,6 +49,8 @@ Do not add mypy alongside Pyright.
   instants.
 - Keep HTTP schemas separate from persistence models. Do not return SQLAlchemy models directly.
 - Use UUID primary keys and follow the names and relationships in `DATA-MODEL.md`.
+- Declare `nullable=True` or `nullable=False` explicitly on every SQLAlchemy column. Follow the
+  nullability contract in `DATA-MODEL.md`; never infer it from SQLAlchemy's default.
 - Do not commit secrets or environment-specific credentials.
 
 ## Discipline rules

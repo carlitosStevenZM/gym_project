@@ -28,6 +28,8 @@ environments execute the same tool versions.
 - Use Pydantic v2 models at the HTTP boundary. HTTP schemas and SQLAlchemy persistence models are
   separate types; never return an ORM model directly from a router.
 - Use UUID primary keys and the names and relationships defined by `DATA-MODEL.md`.
+- Declare `nullable=True` or `nullable=False` explicitly on every SQLAlchemy column. The nullability
+  contract in `DATA-MODEL.md` is authoritative; do not rely on SQLAlchemy's default.
 - Do not use `Any` to silence Pyright. If an external library genuinely requires an escape hatch,
   keep it narrow and explain why at the boundary.
 
