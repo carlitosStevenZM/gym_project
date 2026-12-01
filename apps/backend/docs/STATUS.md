@@ -1,6 +1,6 @@
 # Backend status
 
-Last updated: 2026-11-27
+Last updated: 2026-12-01
 
 ## Current phase
 
@@ -42,10 +42,12 @@ Backend project bootstrap.
 - Added the `AuthIdentity` model with its foreign key, relationship, unique constraints and check constraints.
 - Registered `AuthIdentity` in `app/infrastructure/models/__init__.py`.
 - Verified the account models with Ruff.
+- Defined and documented the explicit `ON DELETE` policy for every foreign key.
+- Updated the data model, backend development rules and SRS with the foreign-key deletion policy (D51).
 
 ## Current task
 
-Study and review the `AuthIdentity` relationships, constraints and check constraints before implementing the remaining tables.
+Implement the remaining SQLAlchemy models from `DATA-MODEL.md` using the documented nullability, constraints and foreign-key deletion policies.
 
 ## Next tasks
 
@@ -78,6 +80,6 @@ Study and review the `AuthIdentity` relationships, constraints and check constra
 
 ## Handoff
 
-Four representative models now demonstrate the module structure and are registered in
-`Base.metadata`. Review them first, then implement the remaining models before creating the initial
-Alembic migration. Update this file after completing each task.
+The representative models and `AuthIdentity` are registered in `Base.metadata`. The nullability,
+constraints and `ON DELETE` policies are now documented. Implement the remaining models before
+creating the initial Alembic migration. Update this file after completing each task.

@@ -1,7 +1,7 @@
 # Lightweight SRS — Gym routine and progress app
 
-**Version:** v1.16 — agreed
-**Date:** November 10, 2026
+**Version:** v1.17 — agreed
+**Date:** December 1, 2026
 **Based on:** [`DISCOVERY.md`](DISCOVERY.md) (the original idea and the two rounds of questions), the [`assets/prototype.html`](assets/prototype.html) prototype, and the **meeting of October 15, 2026**, where the v0 draft was reviewed and the domain model was closed.
 **Status:** 🟢 **Closed.** No inconsistencies, no open points. The data model is in [`DATA-MODEL.md`](DATA-MODEL.md).
 
@@ -158,6 +158,7 @@ Every decision with its origin. The ones from the October 15 meeting are closed.
 | D48 | **The display typeface ships with the app as a font file**, and body text stays on the system font. The design system's own typography page says to take both from the operating system; the condensed faces of iOS and Android differ enough to change the weight of a title, so the condensed one is bundled (two subset faces, ~100 KB) and the splash is held until it is in | Nov 9, 2026 |
 | D49 | **Hoy shows today's routine and nothing else.** The prototype's «Últimas sesiones», «Tus marcas» and the two counters are dropped from it: the design system's composition replaces them with the day's exercise list and a closing strip, and the five tabs (D42) already own that content — sessions belong to Historial (FR-7) and records to Progreso (FR-8). Hoy answers what you do now, not how the month went | Nov 9, 2026 |
 | D50 | **The design system lives in this repo and is the third normative source**, after the SRS and the data model and before each app's own rules. It was designed as a published artifact and ported to `design-system/` on 10 Nov 2026; that artifact is frozen origin material — nothing reads from it and nothing is published back to it. `design-system/tokens.json` is the only place an interface value changes, and the system keeps its own numbered log, `DS`, for decisions about how the product looks | Nov 10, 2026 |
+| D51 | **Every foreign key has an explicit `ON DELETE` policy** recorded in `DATA-MODEL.md`: account-owned data cascades on physical account deletion, retained history uses `SET NULL` plus snapshots, dependent configuration uses `CASCADE`, and catalog references use `RESTRICT` or `SET NULL` as specified by the relationship | Dec 1, 2026 |
 
 ---
 
@@ -509,6 +510,7 @@ All of them are cheap to reverse **as long as the model leaves the door open** �
 
 | Date | Version | Change |
 |---|---|---|
+| 2026-12-01 | v1.17 | Foreign-key deletion behavior is made explicit for every relationship (**D51**) and recorded in the data model and backend implementation rules |
 | 2026-11-10 | v1.16 | References to the backend contract (**D45**) and model constraints (**D46**) normalized across the requirements and backend documentation |
 | 2026-11-10 | v1.15 | The design system moves into the repo as a normative source of its own (**D50**), with the brand book, the foundations, the token file and its `DS` decision log. The first device run of Hoy corrected the action disc, the weight figure, the header and the spacing of the closing rule |
 | 2026-11-09 | v1.14 | The Hoy screen is built on the design system, with its five states. **D49** records what it drops from the prototype and why |

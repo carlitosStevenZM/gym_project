@@ -1,6 +1,6 @@
 # Data model
 
-**Version:** v1.2 · November 30, 2026
+**Version:** v1.3 · December 1, 2026
 **Source of truth for:** tables, columns, keys, constraints and indexes.
 **Derived from:** [`SRS.md`](SRS.md) §5 and the decisions in §4. If this document and the SRS disagree, the SRS wins on *what* and this one wins on *how it's stored*.
 
@@ -20,7 +20,7 @@ Two views of the same thing:
 | Timestamps | `timestamptz` for instants, `date` for calendar days |
 | `created_at` / `updated_at` | On every table that a user mutates. Omitted on catalogs and join rows where it carries nothing |
 | Money / weights | `numeric(6,2)` for kilograms. Never float |
-| Deletes | Stated per relationship. Anything that would erase history is `set null` plus a snapshot, never `cascade` |
+| Deletes | Explicit per relationship in the matrix below. User-owned data cascades only when its owner account is deleted; relationships that would erase retained history use `set null` plus a snapshot |
 
 ### Nullability contract
 
@@ -49,6 +49,36 @@ empty states.
 `exercise.primary_muscle_subgroup_id` is **not nullable**: D16 requires exactly one primary
 subgroup per exercise. `routine_id` in `weekly_training_day` is the only nullable planning reference
 that represents a normal product state (rest).
+
+### Foreign-key delete policy
+
+Every foreign key has an explicit PostgreSQL `ON DELETE` action. The action is part of the schema
+contract and must be declared in the SQLAlchemy model and the Alembic migration; do not rely on a
+database default.
+
+| Table | Foreign key | References | `ON DELETE` | Reason |
+|---|---|---|---|---|
+| `auth_identity` | `user_id` | `app_user.id` | `CASCADE` | An identity has no meaning without its user |
+| `password_reset_token` | `user_id` | `app_user.id` | `CASCADE` | A reset token belongs to its user |
+| `user_settings` | `user_id` | `app_user.id` | `CASCADE` | Settings are a one-to-one child of the user |
+| `weekly_training` | `user_id` | `app_user.id` | `CASCADE` | The plan belongs to the user |
+| `weekly_training_day` | `weekly_training_id` | `weekly_training.id` | `CASCADE` | Days have no meaning without their weekly training |
+| `weekly_training_day` | `routine_id` | `routine.id` | `SET NULL` | A deleted routine turns the day into rest |
+| `routine` | `user_id` | `app_user.id` | `CASCADE` | The routine belongs to the user |
+| `routine_exercise` | `routine_id` | `routine.id` | `CASCADE` | The row is part of the routine configuration |
+| `routine_exercise` | `exercise_id` | `exercise.id` | `RESTRICT` | A catalog exercise used in a routine cannot be hard-deleted |
+| `routine_session` | `user_id` | `app_user.id` | `CASCADE` | The session belongs to the user |
+| `routine_session` | `routine_id` | `routine.id` | `SET NULL` | The history keeps its `routine_name` snapshot |
+| `exercise_record` | `routine_session_id` | `routine_session.id` | `CASCADE` | Records belong to the session |
+| `exercise_record` | `exercise_id` | `exercise.id` | `RESTRICT` | A catalog exercise referenced by history cannot be hard-deleted |
+| `exercise_set` | `exercise_record_id` | `exercise_record.id` | `CASCADE` | Sets belong to the exercise record |
+| `muscle_subgroup` | `muscle_group_id` | `muscle_group.id` | `RESTRICT` | A subgroup requires a valid catalog group |
+| `exercise` | `muscle_group_id` | `muscle_group.id` | `RESTRICT` | Every exercise requires a valid muscle group |
+| `exercise` | `primary_muscle_subgroup_id` | `muscle_subgroup.id` | `RESTRICT` | Every exercise requires a valid primary subgroup |
+| `exercise` | `equipment_id` | `equipment.id` | `SET NULL` | Equipment is optional and the exercise remains valid without it |
+
+The account-level `CASCADE` actions are for physical account deletion. The normal account-deletion
+flow first marks `app_user.deleted_at`; it does not immediately erase the user's data.
 
 Two names deserve an explanation: the table is **`app_user`** and not `user` because `user` is a reserved word in PostgreSQL, and **`exercise_set`** and not `set` for the same reason. Everywhere else the table name matches the entity name from the SRS glossary.
 
