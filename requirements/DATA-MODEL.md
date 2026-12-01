@@ -1,6 +1,6 @@
 # Data model
 
-**Version:** v1.1 · November 6, 2026
+**Version:** v1.2 · November 30, 2026
 **Source of truth for:** tables, columns, keys, constraints and indexes.
 **Derived from:** [`SRS.md`](SRS.md) §5 and the decisions in §4. If this document and the SRS disagree, the SRS wins on *what* and this one wins on *how it's stored*.
 
@@ -21,6 +21,34 @@ Two views of the same thing:
 | `created_at` / `updated_at` | On every table that a user mutates. Omitted on catalogs and join rows where it carries nothing |
 | Money / weights | `numeric(6,2)` for kilograms. Never float |
 | Deletes | Stated per relationship. Anything that would erase history is `set null` plus a snapshot, never `cascade` |
+
+### Nullability contract
+
+Every column is `NOT NULL` unless it appears in the table below. This is the explicit nullability
+contract for the schema; the word `NULL` in the diagram and the reasons below explain the allowed
+empty states.
+
+| Table | Nullable columns | Why `NULL` is valid |
+|---|---|---|
+| `app_user` | `deleted_at` | Account has not been marked for deletion |
+| `auth_identity` | `provider_subject`, `password_hash`, `last_login_at` | The two credentials are mutually exclusive by provider; a new identity may not have logged in yet |
+| `password_reset_token` | `used_at` | Token has not been used |
+| `user_settings` | — | Settings row is complete when created |
+| `weekly_training` | — | A weekly training has all required fields |
+| `weekly_training_day` | `routine_id` | `NULL` means rest |
+| `routine` | — | A routine always belongs to a user and has a name |
+| `routine_exercise` | `note` | Notes are optional |
+| `routine_session` | `routine_id`, `ended_at` | The source routine may be deleted; `ended_at` is `NULL` while the session is in progress |
+| `exercise_record` | — | A record always belongs to a session and an exercise |
+| `exercise_set` | — | A row exists only after the set has been captured |
+| `exercise` | `equipment_id`, `image_url`, `instructions` | Catalog import data may not provide those values |
+| `muscle_group` | — | Catalog groups are complete |
+| `muscle_subgroup` | — | A subgroup always belongs to a group and has labels |
+| `equipment` | — | Catalog equipment entries are complete |
+
+`exercise.primary_muscle_subgroup_id` is **not nullable**: D16 requires exactly one primary
+subgroup per exercise. `routine_id` in `weekly_training_day` is the only nullable planning reference
+that represents a normal product state (rest).
 
 Two names deserve an explanation: the table is **`app_user`** and not `user` because `user` is a reserved word in PostgreSQL, and **`exercise_set`** and not `set` for the same reason. Everywhere else the table name matches the entity name from the SRS glossary.
 
@@ -66,7 +94,7 @@ erDiagram
     EXERCISE_RECORD ||--o{ EXERCISE_SET : "has"
 
     EXERCISE }o--|| MUSCLE_GROUP : "belongs to"
-    EXERCISE }o--o| MUSCLE_SUBGROUP : "primarily hits"
+    EXERCISE }o--|| MUSCLE_SUBGROUP : "primarily hits"
     EXERCISE }o--o| EQUIPMENT : "needs"
     MUSCLE_SUBGROUP }o--|| MUSCLE_GROUP : "is part of"
 

@@ -41,6 +41,33 @@ Para que el resto se lea sin tropiezos. Todas con ejemplo de gimnasio.
 
 **Nullable (`?`).** Significa "este dato puede estar vacío, y eso está bien". El caso más importante del proyecto: el día miércoles de tu semana guarda qué rutina te toca, y si está **vacío**, eso *es* el día de descanso. No guardamos un descanso: guardamos nada, y nada quiere decir descanso.
 
+### La regla que usaremos para saber qué puede estar vacío
+
+La regla técnica es sencilla: **todo campo es obligatorio salvo que aparezca en la tabla siguiente**.
+No vamos a adivinar la nulabilidad leyendo solo el tipo; `text` o `uuid` no dicen por sí mismos si el
+campo puede faltar.
+
+| Tabla | Campos que pueden estar vacíos | Qué significa |
+|---|---|---|
+| `app_user` | `deleted_at` | La cuenta sigue activa |
+| `auth_identity` | `provider_subject`, `password_hash`, `last_login_at` | Google y contraseña usan credenciales distintas; una identidad nueva aún no tiene login |
+| `password_reset_token` | `used_at` | El token sigue sin usarse |
+| `user_settings` | Ninguno | La fila nace completa |
+| `weekly_training` | Ninguno | El plan tiene todos sus datos |
+| `weekly_training_day` | `routine_id` | El día es de descanso |
+| `routine` | Ninguno | Toda rutina tiene usuario y nombre |
+| `routine_exercise` | `note` | La anotación es opcional |
+| `routine_session` | `routine_id`, `ended_at` | La rutina original puede borrarse; la sesión sigue abierta si no tiene `ended_at` |
+| `exercise_record` | Ninguno | Siempre apunta a una sesión y a un ejercicio |
+| `exercise_set` | Ninguno | Si la serie está vacía, no se crea la fila |
+| `exercise` | `equipment_id`, `image_url`, `instructions` | La importación puede no traer esos datos |
+| `muscle_group` | Ninguno | Los grupos del catálogo están completos |
+| `muscle_subgroup` | Ninguno | Todo subgrupo pertenece a un grupo |
+| `equipment` | Ninguno | Las entradas del catálogo están completas |
+
+El subgrupo muscular principal de `exercise` **no** puede estar vacío. D16 exige exactamente uno.
+La lista técnica completa está en [`DATA-MODEL.md`](DATA-MODEL.md), en su sección de nulabilidad.
+
 ---
 
 ## 3. Las tablas, una por una
