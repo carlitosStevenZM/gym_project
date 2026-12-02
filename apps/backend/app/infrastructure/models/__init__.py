@@ -5,17 +5,25 @@ from app.infrastructure.models.account import (
     UserSettings,
 )
 from app.infrastructure.models.base import Base
-from app.infrastructure.models.catalog import MuscleGroup
-from app.infrastructure.models.planning import Routine
+from app.infrastructure.models.catalog import Exercise, MuscleGroup, MuscleSubgroup
+from app.infrastructure.models.planning import (
+    Routine,
+    WeeklyTraining,
+    WeeklyTrainingDay,
+)
 from app.infrastructure.models.training import RoutineSession
 
 __all__ = [
     "AppUser",
     "AuthIdentity",
     "Base",
+    "Exercise",
     "MuscleGroup",
+    "MuscleSubgroup",
     "PasswordResetToken",
     "Routine",
     "RoutineSession",
     "UserSettings",
+    "WeeklyTraining",
+    "WeeklyTrainingDay",
 ]

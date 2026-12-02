@@ -19,6 +19,7 @@ from sqlalchemy.dialects.postgresql import UUID as PostgresUUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.infrastructure.models.base import Base
+from app.infrastructure.models.planning import WeeklyTraining
 
 if TYPE_CHECKING:
     from app.infrastructure.models.planning import Routine
@@ -63,6 +64,8 @@ class AppUser(Base):
         back_populates="user",
         uselist=False,
     )
+
+    weekly_trainings: Mapped[list[WeeklyTraining]] = relationship(back_populates="user")
 
 
 class AuthIdentity(Base):

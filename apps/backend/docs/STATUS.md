@@ -1,6 +1,6 @@
 # Backend status
 
-Last updated: 2026-12-01
+Last updated: 2026-12-02
 
 ## Current phase
 
@@ -48,6 +48,12 @@ Backend project bootstrap.
 - Added the `UserSettings` model as a one-to-one child of `AppUser`.
 - Registered `PasswordResetToken` and `UserSettings` in `app/infrastructure/models/__init__.py`.
 - Verified all seven registered tables and their mappers.
+- Added the `MuscleSubgroup`, `Equipment` and `Exercise` catalog models with their relationships,
+  constraints and foreign-key deletion policies.
+- Added the `WeeklyTraining` and `WeeklyTrainingDay` planning models with their relationships,
+  constraints, day-of-week check and partial active-plan index.
+- Registered the catalog and planning models in `app/infrastructure/models/__init__.py`.
+- Verified Ruff and SQLAlchemy mapper configuration for all twelve registered tables.
 
 ## Current task
 
@@ -83,7 +89,7 @@ Implement the remaining SQLAlchemy models from `DATA-MODEL.md` using the documen
 
 ## Handoff
 
-The representative models, `AuthIdentity`, `PasswordResetToken` and `UserSettings` are registered in
-`Base.metadata`, with seven tables verified. The nullability, constraints and `ON DELETE` policies
-are documented. Implement the remaining models before creating the initial Alembic migration.
-Update this file after completing each task.
+The account, catalog and initial planning models are registered in `Base.metadata`, with twelve
+tables verified. The nullability, constraints and `ON DELETE` policies are documented. Implement the
+remaining models before creating the initial Alembic migration. Update this file after completing
+each task.
