@@ -12,13 +12,19 @@ from app.infrastructure.models.planning import (
     WeeklyTraining,
     WeeklyTrainingDay,
 )
-from app.infrastructure.models.training import RoutineSession
+from app.infrastructure.models.training import (
+    ExerciseRecord,
+    ExerciseSet,
+    RoutineSession,
+)
 
 __all__ = [
     "AppUser",
     "AuthIdentity",
     "Base",
     "Exercise",
+    "ExerciseRecord",
+    "ExerciseSet",
     "MuscleGroup",
     "MuscleSubgroup",
     "PasswordResetToken",

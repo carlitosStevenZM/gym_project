@@ -17,6 +17,7 @@ from app.infrastructure.models.base import Base
 
 if TYPE_CHECKING:
     from app.infrastructure.models.planning import RoutineExercise
+    from app.infrastructure.models.training import ExerciseRecord
 
 
 class MuscleGroup(Base):
@@ -102,5 +103,9 @@ class Exercise(Base):
     equipment: Mapped[Equipment] = relationship(back_populates="exercises")
 
     routine_exercises: Mapped[list[RoutineExercise]] = relationship(
+        back_populates="exercise"
+    )
+
+    exercise_records: Mapped[list[ExerciseRecord]] = relationship(
         back_populates="exercise"
     )
