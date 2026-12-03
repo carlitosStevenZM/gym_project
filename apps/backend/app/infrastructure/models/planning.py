@@ -141,7 +141,7 @@ class RoutineExercise(Base):
         UniqueConstraint(
             "routine_id",
             "exercise_id",
-            name="uk_routine_exercise_routine_id_exercise_id",
+            name="uq_routine_exercise_routine_exercise",
         ),
         CheckConstraint(
             "target_reps_min <= target_reps_max", name="ck_routine_exercise_target_reps"
