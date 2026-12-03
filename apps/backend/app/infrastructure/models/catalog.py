@@ -6,9 +6,11 @@ from uuid import UUID, uuid4
 from sqlalchemy import (
     Boolean,
     ForeignKey,
+    Index,
     SmallInteger,
     Text,
     UniqueConstraint,
+    text,
 )
 from sqlalchemy.dialects.postgresql import UUID as PostgresUUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
@@ -73,6 +75,11 @@ class Equipment(Base):
 class Exercise(Base):
     __tablename__ = "exercise"
     __table_args__ = (
+        Index(
+            "ix_exercise_active_muscle_group",
+            "muscle_group_id",
+            postgresql_where=text("is_active"),
+        ),
         UniqueConstraint(
             "external_source", "external_id", name="uq_exercise_external_source_id"
         ),

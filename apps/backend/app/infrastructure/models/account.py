@@ -9,6 +9,7 @@ from sqlalchemy import (
     CheckConstraint,
     DateTime,
     ForeignKey,
+    Index,
     SmallInteger,
     Text,
     UniqueConstraint,
@@ -71,6 +72,7 @@ class AppUser(Base):
 class AuthIdentity(Base):
     __tablename__ = "auth_identity"
     __table_args__ = (
+        Index("ix_auth_identity_user_id", "user_id"),
         UniqueConstraint(
             "provider", "provider_subject", name="uq_auth_identity_provider_subject"
         ),

@@ -69,7 +69,7 @@ class WeeklyTraining(Base):
     __tablename__ = "weekly_training"
     __table_args__ = (
         Index(
-            "weekly_training_one_active_per_user",
+            "ix_weekly_training_one_active_per_user",
             "user_id",
             unique=True,
             postgresql_where=text("is_active"),
@@ -98,6 +98,7 @@ class WeeklyTraining(Base):
 class WeeklyTrainingDay(Base):
     __tablename__ = "weekly_training_day"
     __table_args__ = (
+        Index("ix_weekly_training_day_weekly_training_id", "weekly_training_id"),
         UniqueConstraint(
             "weekly_training_id",
             "day_of_week",

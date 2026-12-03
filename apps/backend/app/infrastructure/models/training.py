@@ -10,10 +10,12 @@ from sqlalchemy import (
     Date,
     DateTime,
     ForeignKey,
+    Index,
     Numeric,
     SmallInteger,
     Text,
     UniqueConstraint,
+    desc,
     func,
 )
 from sqlalchemy.dialects.postgresql import UUID as PostgresUUID
@@ -32,6 +34,11 @@ class RoutineSession(Base):
 
     __tablename__ = "routine_session"
     __table_args__ = (
+        Index(
+            "ix_routine_session_user_date_desc",
+            "user_id",
+            desc("session_date"),
+        ),
         UniqueConstraint(
             "user_id",
             "session_date",
@@ -72,6 +79,8 @@ class RoutineSession(Base):
 class ExerciseRecord(Base):
     __tablename__ = "exercise_record"
     __table_args__ = (
+        Index("ix_exercise_record_routine_session_id", "routine_session_id"),
+        Index("ix_exercise_record_exercise_id", "exercise_id"),
         UniqueConstraint(
             "routine_session_id",
             "position",
