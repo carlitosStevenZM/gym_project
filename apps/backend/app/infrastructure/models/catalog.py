@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
 from uuid import UUID, uuid4
 
 from sqlalchemy import (
@@ -13,6 +14,9 @@ from sqlalchemy.dialects.postgresql import UUID as PostgresUUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.infrastructure.models.base import Base
+
+if TYPE_CHECKING:
+    from app.infrastructure.models.planning import RoutineExercise
 
 
 class MuscleGroup(Base):
@@ -96,3 +100,7 @@ class Exercise(Base):
     muscle_group: Mapped[MuscleGroup] = relationship(back_populates="exercises")
     muscle_subgroup: Mapped[MuscleSubgroup] = relationship(back_populates="exercises")
     equipment: Mapped[Equipment] = relationship(back_populates="exercises")
+
+    routine_exercises: Mapped[list[RoutineExercise]] = relationship(
+        back_populates="exercise"
+    )

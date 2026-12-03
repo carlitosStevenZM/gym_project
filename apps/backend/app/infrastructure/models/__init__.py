@@ -8,6 +8,7 @@ from app.infrastructure.models.base import Base
 from app.infrastructure.models.catalog import Exercise, MuscleGroup, MuscleSubgroup
 from app.infrastructure.models.planning import (
     Routine,
+    RoutineExercise,
     WeeklyTraining,
     WeeklyTrainingDay,
 )
@@ -22,6 +23,7 @@ __all__ = [
     "MuscleSubgroup",
     "PasswordResetToken",
     "Routine",
+    "RoutineExercise",
     "RoutineSession",
     "UserSettings",
     "WeeklyTraining",

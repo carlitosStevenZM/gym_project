@@ -23,6 +23,7 @@ from app.infrastructure.models.base import Base
 
 if TYPE_CHECKING:
     from app.infrastructure.models.account import AppUser
+    from app.infrastructure.models.catalog import Exercise
     from app.infrastructure.models.training import RoutineSession
 
 
@@ -54,8 +55,12 @@ class Routine(Base):
     )
 
     user: Mapped[AppUser] = relationship(back_populates="routines")
+
     sessions: Mapped[list[RoutineSession]] = relationship(back_populates="routine")
     weekly_training_days: Mapped[list[WeeklyTrainingDay]] = relationship(
+        back_populates="routine"
+    )
+    routine_exercises: Mapped[list[RoutineExercise]] = relationship(
         back_populates="routine"
     )
 
@@ -120,3 +125,40 @@ class WeeklyTrainingDay(Base):
     weekly_training: Mapped[WeeklyTraining] = relationship(
         back_populates="weekly_training_days"
     )
+
+
+class RoutineExercise(Base):
+    __tablename__ = "routine_exercise"
+    __table_args__ = (
+        UniqueConstraint(
+            "routine_id",
+            "position",
+            name="uq_routine_exercise_routine_position",
+            deferrable=True,
+            initially="DEFERRED",
+        ),
+        CheckConstraint(
+            "target_reps_min <= target_reps_max", name="ck_routine_exercise_target_reps"
+        ),
+        CheckConstraint(
+            "target_sets BETWEEN 1 AND 20", name="ck_routine_exercise_target_sets"
+        ),
+    )
+
+    id: Mapped[UUID] = mapped_column(
+        PostgresUUID(as_uuid=True), primary_key=True, nullable=False, default=uuid4
+    )
+    routine_id: Mapped[UUID] = mapped_column(
+        ForeignKey("routine.id", ondelete="CASCADE"), nullable=False
+    )
+    exercise_id: Mapped[UUID] = mapped_column(
+        ForeignKey("exercise.id", ondelete="RESTRICT"), nullable=False
+    )
+    position: Mapped[int] = mapped_column(SmallInteger, nullable=False)
+    target_sets: Mapped[int] = mapped_column(SmallInteger, nullable=False)
+    target_reps_min: Mapped[int] = mapped_column(SmallInteger, nullable=False)
+    target_reps_max: Mapped[int] = mapped_column(SmallInteger, nullable=False)
+    note: Mapped[str | None] = mapped_column(Text, nullable=True)
+
+    routine: Mapped[Routine] = relationship(back_populates="routine_exercises")
+    exercise: Mapped[Exercise] = relationship(back_populates="routine_exercises")
