@@ -173,6 +173,10 @@ El `position` es lo que permite arrastrarlos para cambiar el orden. Y **no hay c
 
 La posición no se puede repetir dentro de la misma rutina. Así, cada ejercicio ocupa un único lugar en el orden.
 
+Además, el mismo ejercicio no puede aparecer dos veces dentro de una rutina: la combinación de la
+rutina y el ejercicio es única. Si quieres trabajar el mismo movimiento con otra configuración,
+debe modelarse como una decisión distinta del producto, no como una segunda fila duplicada.
+
 **`weekly_training`** — *¿qué semanas armaste?*
 
 | id | user_id | name | is_active |

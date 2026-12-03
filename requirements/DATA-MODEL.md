@@ -1,6 +1,6 @@
 # Data model
 
-**Version:** v1.3 · December 1, 2026
+**Version:** v1.4 · December 3, 2026
 **Source of truth for:** tables, columns, keys, constraints and indexes.
 **Derived from:** [`SRS.md`](SRS.md) §5 and the decisions in §4. If this document and the SRS disagree, the SRS wins on *what* and this one wins on *how it's stored*.
 
@@ -302,7 +302,7 @@ Exactly 7 rows per weekly training, created together with the parent. `unique (w
 
 ### `routine_exercise`
 
-- **No unique on `(routine_id, exercise_id)`.** The same exercise is allowed twice in one routine — heavy at the start, lighter at the end. That case is exactly what the `note` field is for (D24).
+- **Unique on `(routine_id, exercise_id)`.** An exercise may appear at most once in a routine (D52). The `note` field annotates that one configuration; it is not a second occurrence of the exercise.
 - `unique (routine_id, position)` should be **deferrable**, or reordering three exercises means fighting the constraint halfway through the transaction.
 - `check (target_reps_min <= target_reps_max)` and `check (target_sets between 1 and 20)`.
 - **It stores no name** (D23). The name comes through `exercise_id`.

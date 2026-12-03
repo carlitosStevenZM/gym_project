@@ -1,6 +1,6 @@
 # Backend status
 
-Last updated: 2026-12-02
+Last updated: 2026-12-03
 
 ## Current phase
 
@@ -54,6 +54,9 @@ Backend project bootstrap.
   constraints, day-of-week check and partial active-plan index.
 - Registered the catalog and planning models in `app/infrastructure/models/__init__.py`.
 - Verified Ruff and SQLAlchemy mapper configuration for all twelve registered tables.
+- Added the unique `(routine_id, exercise_id)` constraint to `RoutineExercise` so an exercise can
+  appear at most once in a routine.
+- Updated D23 and added D52 in the SRS, and synchronized the data model documentation.
 
 ## Current task
 
@@ -89,7 +92,7 @@ Implement the remaining SQLAlchemy models from `DATA-MODEL.md` using the documen
 
 ## Handoff
 
-The account, catalog and initial planning models are registered in `Base.metadata`, with twelve
-tables verified. The nullability, constraints and `ON DELETE` policies are documented. Implement the
-remaining models before creating the initial Alembic migration. Update this file after completing
-each task.
+The account, catalog and initial planning models are registered in `Base.metadata`, with thirteen
+tables verified. The nullability, constraints, `ON DELETE` policies and routine exercise uniqueness
+rule are documented. Implement the remaining models before creating the initial Alembic migration.
+Update this file after completing each task.

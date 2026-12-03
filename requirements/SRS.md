@@ -1,7 +1,7 @@
 # Lightweight SRS — Gym routine and progress app
 
-**Version:** v1.17 — agreed
-**Date:** December 1, 2026
+**Version:** v1.18 — agreed
+**Date:** December 3, 2026
 **Based on:** [`DISCOVERY.md`](DISCOVERY.md) (the original idea and the two rounds of questions), the [`assets/prototype.html`](assets/prototype.html) prototype, and the **meeting of October 15, 2026**, where the v0 draft was reviewed and the domain model was closed.
 **Status:** 🟢 **Closed.** No inconsistencies, no open points. The data model is in [`DATA-MODEL.md`](DATA-MODEL.md).
 
@@ -130,7 +130,7 @@ Every decision with its origin. The ones from the October 15 meeting are closed.
 | D20 | A routine stores **set count and target rep range**, but **no target weight** | v0, confirmed in the meeting |
 | D21 | While logging, the app **shows the previous session** for that exercise | v0, not discussed in the meeting. Kept |
 | D22 | Set count and target rep range are configured **per routine**, on **`RoutineExercise`**. The catalog does not carry them | Oct 15, after the meeting |
-| D23 | `RoutineExercise` **has no name of its own**: it takes it from the catalog. Two uses of the same exercise are told apart by their numbers | Oct 15, after the meeting |
+| D23 | `RoutineExercise` **has no name of its own**: it takes it from the catalog. An exercise may appear at most once in a routine; its configuration is identified by the routine and exercise pair | Oct 15, after the meeting; clarified Dec 3, 2026 |
 | D24 | For per-exercise annotations inside a routine there is a free-text **note** field | Oct 15 · **[V1.1]** |
 | D25 | **`RoutineSession`** is added between the weekly training and the records. It carries date, start and end time, and which routine was trained. The exercise record loses its date and duration | Oct 15, after the meeting |
 | D26 | **Six muscle groups**: chest, back, legs, shoulders, arms, abs. Calves live inside legs | Oct 15, after the meeting |
@@ -159,6 +159,7 @@ Every decision with its origin. The ones from the October 15 meeting are closed.
 | D49 | **Hoy shows today's routine and nothing else.** The prototype's «Últimas sesiones», «Tus marcas» and the two counters are dropped from it: the design system's composition replaces them with the day's exercise list and a closing strip, and the five tabs (D42) already own that content — sessions belong to Historial (FR-7) and records to Progreso (FR-8). Hoy answers what you do now, not how the month went | Nov 9, 2026 |
 | D50 | **The design system lives in this repo and is the third normative source**, after the SRS and the data model and before each app's own rules. It was designed as a published artifact and ported to `design-system/` on 10 Nov 2026; that artifact is frozen origin material — nothing reads from it and nothing is published back to it. `design-system/tokens.json` is the only place an interface value changes, and the system keeps its own numbered log, `DS`, for decisions about how the product looks | Nov 10, 2026 |
 | D51 | **Every foreign key has an explicit `ON DELETE` policy** recorded in `DATA-MODEL.md`: account-owned data cascades on physical account deletion, retained history uses `SET NULL` plus snapshots, dependent configuration uses `CASCADE`, and catalog references use `RESTRICT` or `SET NULL` as specified by the relationship | Dec 1, 2026 |
+| D52 | **An exercise may appear at most once in a routine.** `RoutineExercise` therefore enforces unique `(routine_id, exercise_id)` in addition to unique `position` within the routine | Dec 3, 2026 |
 
 ---
 
@@ -438,8 +439,8 @@ RoutineExercise
 
 - `position` is what makes drag-to-reorder possible, which was also agreed and had nowhere to live either.
 - **It stores no name.** It takes it from the catalog through the FK. If it copied the name, fixing a catalog name later would leave old routines showing the old one.
-- **It has no user-editable name of its own.** Two uses of the same exercise are told apart by their numbers ("Bench press · 4 × 6" vs "· 3 × 12"), and the day's intent lives in the routine's name. A name of its own would also break progress identity: the chart groups by catalog exercise (D9), so it would show a different name than the routine does.
-- To annotate something about that exercise in that routine ("close grip", "seat at 4", "this is the heavy one") there is the **note**, which is free text and not a second name. It also covers the case where the same exercise appears twice in one routine.
+- **It has no user-editable name of its own.** The routine and exercise pair identifies one configuration, and the day's intent lives in the routine's name. A name of its own would also break progress identity: the chart groups by catalog exercise (D9), so it would show a different name than the routine does.
+- To annotate something about that exercise in that routine ("close grip", "seat at 4", "this is the heavy one") there is the **note**, which is free text and not a second name.
 
 ### 10.2 · Duration was in the wrong place — ✅ **resolved Oct 15**
 
@@ -510,6 +511,7 @@ All of them are cheap to reverse **as long as the model leaves the door open** �
 
 | Date | Version | Change |
 |---|---|---|
+| 2026-12-03 | v1.18 | D23 is clarified and **D52** records that an exercise can appear only once per routine; the data model now enforces unique `(routine_id, exercise_id)` |
 | 2026-12-01 | v1.17 | Foreign-key deletion behavior is made explicit for every relationship (**D51**) and recorded in the data model and backend implementation rules |
 | 2026-11-10 | v1.16 | References to the backend contract (**D45**) and model constraints (**D46**) normalized across the requirements and backend documentation |
 | 2026-11-10 | v1.15 | The design system moves into the repo as a normative source of its own (**D50**), with the brand book, the foundations, the token file and its `DS` decision log. The first device run of Hoy corrected the action disc, the weight figure, the header and the spacing of the closing rule |
