@@ -289,7 +289,7 @@ One row per user, created with the account. `user_id` is both PK and FK, which i
 "Only one active per user" (D3) is an index, not application code:
 
 ```sql
-create unique index weekly_training_one_active_per_user
+create unique index ix_weekly_training_one_active_per_user
   on weekly_training (user_id)
   where is_active;
 ```
@@ -399,15 +399,23 @@ limit  20;
 Beyond the primary keys and the unique constraints already listed:
 
 ```sql
-create index on auth_identity (user_id);
-create index on weekly_training_day (weekly_training_id);
-create index on routine_exercise (routine_id, position);
-create index on routine_session (user_id, session_date desc);
-create index on exercise_record (routine_session_id);
-create index on exercise_record (exercise_id);
-create index on exercise_set (exercise_record_id, set_number);
-create index on exercise (muscle_group_id) where is_active;
+create index ix_auth_identity_user_id
+  on auth_identity (user_id);
+create index ix_weekly_training_day_weekly_training_id
+  on weekly_training_day (weekly_training_id);
+create index ix_routine_session_user_date_desc
+  on routine_session (user_id, session_date desc);
+create index ix_exercise_record_routine_session_id
+  on exercise_record (routine_session_id);
+create index ix_exercise_record_exercise_id
+  on exercise_record (exercise_id);
+create index ix_exercise_active_muscle_group
+  on exercise (muscle_group_id) where is_active;
 ```
+
+The ordered collections already have unique constraints on `(routine_id, position)` and
+`(exercise_record_id, set_number)`. Those constraints create the necessary unique indexes, so no
+duplicate standalone indexes are added for those pairs.
 
 The two progress queries above both walk `set → record → session` and filter on `rs.user_id`, which means the user filter sits at the far end of two joins. Those indexes cover it at the scale of one person's training history, which is a few thousand rows a year.
 
