@@ -76,6 +76,9 @@ The full layer responsibilities and module ownership are in [`architecture.md`](
 
 - Alembic migrations are the only way to change the schema. Never create or alter tables at startup.
 - Important invariants are enforced in PostgreSQL as well as in application code.
+- Every foreign key declares an explicit `ondelete` action matching the foreign-key delete policy in
+  [`requirements/DATA-MODEL.md`](../../../requirements/DATA-MODEL.md). Do not rely on PostgreSQL's
+  default or infer the action from the relationship name.
 - A use case owns the transaction when an operation changes multiple tables. Repository methods do
   not commit independently.
 - Every query over user-owned data is scoped to the authenticated user; never trust an owner ID from

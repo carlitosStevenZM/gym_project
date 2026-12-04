@@ -68,6 +68,28 @@ campo puede faltar.
 El subgrupo muscular principal de `exercise` **no** puede estar vacío. D16 exige exactamente uno.
 La lista técnica completa está en [`DATA-MODEL.md`](DATA-MODEL.md), en su sección de nulabilidad.
 
+### Cómo se comportan los borrados
+
+Cada relación tiene una regla explícita para cuando alguien intenta borrar el renglón del que
+depende. No todas las relaciones se comportan igual:
+
+| Si se borra... | Los datos relacionados... | Porque... |
+|---|---|---|
+| Una cuenta | Se borran en cascada sus identidades, tokens, ajustes, planes, rutinas y sesiones | Es una eliminación física de la cuenta y sus datos son propiedad de esa persona |
+| Un entrenamiento semanal | Se borran sus siete días | Un día no existe fuera de su semana |
+| Una rutina asignada a un día | El día queda vacío: es descanso | El plan semanal se conserva |
+| Una rutina | Se borran sus configuraciones de ejercicios | Son parte de esa rutina |
+| Un ejercicio del catálogo usado en una rutina o historial | No se puede borrar físicamente | Se retira con `is_active`, para no romper datos existentes |
+| Una sesión | Se borran sus registros y series | Los registros son parte de esa sesión |
+| Un grupo muscular o subgrupo usado por ejercicios | No se puede borrar físicamente | Los ejercicios necesitan esas referencias |
+| Un equipo usado por un ejercicio | El ejercicio queda sin equipo | El equipo es opcional |
+
+La rutina guardada en una sesión es una excepción importante: si se borra la rutina, la sesión
+conserva `routine_name` y solo pierde la referencia viva mediante `SET NULL`. Así el historial sigue
+diciendo qué rutina se entrenó.
+
+La tabla técnica completa, con cada FK y su acción `ON DELETE`, está en [`DATA-MODEL.md`](DATA-MODEL.md).
+
 ---
 
 ## 3. Las tablas, una por una
@@ -150,6 +172,10 @@ Léelo así: *"En la rutina `rut-7`, el primer ejercicio es el `ej-14` (press de
 El `position` es lo que permite arrastrarlos para cambiar el orden. Y **no hay columna de nombre**: el nombre sale del catálogo siguiendo el `exercise_id`.
 
 La posición no se puede repetir dentro de la misma rutina. Así, cada ejercicio ocupa un único lugar en el orden.
+
+Además, el mismo ejercicio no puede aparecer dos veces dentro de una rutina: la combinación de la
+rutina y el ejercicio es única. Si quieres trabajar el mismo movimiento con otra configuración,
+debe modelarse como una decisión distinta del producto, no como una segunda fila duplicada.
 
 **`weekly_training`** — *¿qué semanas armaste?*
 

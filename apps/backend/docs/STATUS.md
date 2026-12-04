@@ -1,6 +1,6 @@
 # Backend status
 
-Last updated: 2026-11-17
+Last updated: 2026-12-03
 
 ## Current phase
 
@@ -35,16 +35,42 @@ Backend project bootstrap.
 - Initialized the Alembic directory and configuration.
 - Configured Alembic to use the async database connection and `Base.metadata`.
 - Removed the placeholder database URL from `alembic.ini`; the real URL remains in `.env`.
+- Added one representative SQLAlchemy model per module: `AppUser`, `MuscleGroup`, `Routine` and
+  `RoutineSession`.
+- Registered the models through `app/infrastructure/models/__init__.py`.
+- Verified the four tables and their mappers with SQLAlchemy.
+- Added the `AuthIdentity` model with its foreign key, relationship, unique constraints and check constraints.
+- Registered `AuthIdentity` in `app/infrastructure/models/__init__.py`.
+- Verified the account models with Ruff.
+- Defined and documented the explicit `ON DELETE` policy for every foreign key.
+- Updated the data model, backend development rules and SRS with the foreign-key deletion policy (D51).
+- Added the `PasswordResetToken` model with its unique token hash, expiry and user relationship.
+- Added the `UserSettings` model as a one-to-one child of `AppUser`.
+- Registered `PasswordResetToken` and `UserSettings` in `app/infrastructure/models/__init__.py`.
+- Verified all seven registered tables and their mappers.
+- Added the `MuscleSubgroup`, `Equipment` and `Exercise` catalog models with their relationships,
+  constraints and foreign-key deletion policies.
+- Added the `WeeklyTraining` and `WeeklyTrainingDay` planning models with their relationships,
+  constraints, day-of-week check and partial active-plan index.
+- Registered the catalog and planning models in `app/infrastructure/models/__init__.py`.
+- Verified Ruff and SQLAlchemy mapper configuration for all twelve registered tables.
+- Added the unique `(routine_id, exercise_id)` constraint to `RoutineExercise` so an exercise can
+  appear at most once in a routine.
+- Updated D23 and added D52 in the SRS, and synchronized the data model documentation.
+- Added the documented query indexes to the SQLAlchemy models and removed the redundant standalone
+  `exercise_set` index from the data model.
+- Generated the initial Alembic migration `ad71a65b7a73_create_initial_schema.py`.
+- Applied the initial migration to the development database.
+- Verified the database revision with `uv run alembic current`.
+- Verified schema synchronization with `uv run alembic check`; no upgrade operations remain.
 
 ## Current task
 
-Finish configuring Alembic and verify the database connection. This task is partially complete.
+Begin backend module implementation now that the initial database schema is applied and verified.
 
 ## Next tasks
 
-1. Investigate why saving `.env` adds a trailing space to the `ssl=require` parameter.
-2. Verify the database connection through Alembic.
-3. Create the initial Alembic migration.
+1. Define the first backend module implementation task.
 
 ## Important rules
 
@@ -67,11 +93,11 @@ Finish configuring Alembic and verify the database connection. This task is part
 
 ## Blockers
 
-- Alembic database verification is still pending.
-- The `.env` `ssl` parameter has been saved with a trailing space and needs investigation.
+None.
 
 ## Handoff
 
-Alembic setup is partially implemented, but database verification is unfinished. Investigate the
-trailing space in `.env`, verify the connection, and only then create the initial migration. Update
-this file after completing each task.
+The account, catalog, planning and training models are registered in `Base.metadata`, with fifteen
+tables verified. The initial migration `ad71a65b7a73` is applied to the development database, and
+Alembic reports no pending operations. Begin the first backend module implementation task and update
+this file after completing it.
