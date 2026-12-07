@@ -1,6 +1,6 @@
 # Backend status
 
-Last updated: 2026-12-04
+Last updated: 2026-12-07
 
 ## Current phase
 
@@ -72,16 +72,24 @@ Backend project bootstrap.
 - Applied the `auth_session` migration to the development database.
 - Verified revision `d0650fd6697b` with `uv run alembic current` and schema synchronization with
   `uv run alembic check`; no upgrade operations remain.
+- Started the `account` module structure with API, application, domain and infrastructure layers.
+- Added the `RegisterRequest` and `UserResponse` Pydantic HTTP schemas.
+- Added the `RegisterUserCommand` and `UserResult` application DTOs.
+- Added the framework-independent `EmailAlreadyRegisteredError` domain error.
+- Added the `AccountRepository` for account lookup and creation of the user, password identity and
+  default settings without committing transactions.
+- Added the `pydantic[email]` extra for email validation and verified the account scaffolding with
+  Ruff and Pyright.
 
 ## Current task
 
-Implement the account authentication use cases on top of the persisted refresh-token sessions.
+Implement the account registration use case using the account module scaffolding.
 
 ## Next tasks
 
-1. Implement account registration with email and password.
-2. Implement login with a short-lived access JWT and a persisted refresh token.
-3. Implement refresh-token rotation, logout and the authenticated-user dependency.
+1. Implement `RegisterUserUseCase` with one transaction for user, identity and settings creation.
+2. Add the `POST /auth/register` router and map domain errors to HTTP responses.
+3. Verify registration manually before starting login and token issuance.
 
 ## Important rules
 
@@ -111,5 +119,5 @@ None.
 The account, catalog, planning and training models plus `AuthSession` are registered in
 `Base.metadata`, with sixteen tables verified. The initial migration `ad71a65b7a73` and the
 `auth_session` migration `d0650fd6697b` are applied to the development database, and Alembic reports
-no pending operations. Continue with the account authentication use cases and update this file after
-completing each task.
+no pending operations. Account registration currently has its HTTP schemas, application DTOs,
+domain error and repository; the registration use case is still pending.
