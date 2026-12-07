@@ -1,6 +1,6 @@
 # Data model
 
-**Version:** v1.4 · December 3, 2026
+**Version:** v1.5 · December 4, 2026
 **Source of truth for:** tables, columns, keys, constraints and indexes.
 **Derived from:** [`SRS.md`](SRS.md) §5 and the decisions in §4. If this document and the SRS disagree, the SRS wins on *what* and this one wins on *how it's stored*.
 
@@ -32,6 +32,7 @@ empty states.
 |---|---|---|
 | `app_user` | `deleted_at` | Account has not been marked for deletion |
 | `auth_identity` | `provider_subject`, `password_hash`, `last_login_at` | The two credentials are mutually exclusive by provider; a new identity may not have logged in yet |
+| `auth_session` | `last_used_at`, `revoked_at` | The refresh token has not been used yet or the session has not been revoked |
 | `password_reset_token` | `used_at` | Token has not been used |
 | `user_settings` | — | Settings row is complete when created |
 | `weekly_training` | — | A weekly training has all required fields |
@@ -59,6 +60,7 @@ database default.
 | Table | Foreign key | References | `ON DELETE` | Reason |
 |---|---|---|---|---|
 | `auth_identity` | `user_id` | `app_user.id` | `CASCADE` | An identity has no meaning without its user |
+| `auth_session` | `user_id` | `app_user.id` | `CASCADE` | A refresh-token session has no meaning without its user |
 | `password_reset_token` | `user_id` | `app_user.id` | `CASCADE` | A reset token belongs to its user |
 | `user_settings` | `user_id` | `app_user.id` | `CASCADE` | Settings are a one-to-one child of the user |
 | `weekly_training` | `user_id` | `app_user.id` | `CASCADE` | The plan belongs to the user |
@@ -90,7 +92,7 @@ Every table belongs to one of four zones, and the zone tells you who owns the ro
 
 | Zone | Who owns it | Tables |
 |---|---|---|
-| **Account** | One user | `app_user`, `auth_identity`, `password_reset_token`, `user_settings` |
+| **Account** | One user | `app_user`, `auth_identity`, `auth_session`, `password_reset_token`, `user_settings` |
 | **Plan** | One user | `weekly_training`, `weekly_training_day`, `routine`, `routine_exercise` |
 | **Reality** | One user | `routine_session`, `exercise_record`, `exercise_set` |
 | **Catalog** | **Everyone** — shared, read-only for users | `muscle_group`, `muscle_subgroup`, `equipment`, `exercise` |
@@ -107,6 +109,7 @@ The only bridge between Plan and Reality is the **catalog `exercise`**. That is 
 erDiagram
     APP_USER ||--|| USER_SETTINGS : "has"
     APP_USER ||--o{ AUTH_IDENTITY : "signs in through"
+    APP_USER ||--o{ AUTH_SESSION : "refreshes through"
     APP_USER ||--o{ PASSWORD_RESET_TOKEN : "requests"
     APP_USER ||--o{ WEEKLY_TRAINING : "plans"
     APP_USER ||--o{ ROUTINE : "builds"
@@ -144,6 +147,16 @@ erDiagram
         text provider_subject UK "google sub, null for password"
         text password_hash "null for google"
         timestamptz last_login_at
+    }
+
+    AUTH_SESSION {
+        uuid id PK
+        uuid user_id FK
+        text token_hash UK
+        timestamptz expires_at
+        timestamptz created_at
+        timestamptz last_used_at
+        timestamptz revoked_at
     }
 
     PASSWORD_RESET_TOKEN {
@@ -278,6 +291,23 @@ This is the table that satisfies "if someone signed up with Google and then uses
 - `unique (user_id, provider)` — one user can't have two password identities
 - `check` — `password` rows have `password_hash` and no `provider_subject`; `google` rows the reverse
 
+### `auth_session`
+
+One row represents one refresh-token session for one user, normally one device or app installation.
+The API uses a short-lived JWT access token and a long-lived opaque refresh token. The raw refresh
+token is returned to the client once and is never stored in PostgreSQL; `token_hash` stores its hash.
+
+- `unique (token_hash)` — a refresh token identifies at most one session
+- `expires_at` — the refresh token stops working after its expiry time
+- `revoked_at` — logout and refresh-token rotation invalidate the previous session
+- `last_used_at` — records the most recent successful refresh, and remains `NULL` until first use
+
+The account module owns this table. Deleting the user cascades to all of their refresh-token
+sessions. Deleting one session does not affect the user or any other session.
+
+The token policy is an application concern rather than a database default: access JWTs are short
+lived, while refresh tokens are rotated and persisted so logout and revocation are enforceable.
+
 ### `user_settings`
 
 One row per user, created with the account. `user_id` is both PK and FK, which is how you get a real 1-to-1 instead of a 1-to-many you have to remember to keep at one row.
@@ -401,6 +431,8 @@ Beyond the primary keys and the unique constraints already listed:
 ```sql
 create index ix_auth_identity_user_id
   on auth_identity (user_id);
+create index ix_auth_session_user_id
+  on auth_session (user_id);
 create index ix_weekly_training_day_weekly_training_id
   on weekly_training_day (weekly_training_id);
 create index ix_routine_session_user_date_desc

@@ -1,6 +1,6 @@
 # Backend status
 
-Last updated: 2026-12-03
+Last updated: 2026-12-04
 
 ## Current phase
 
@@ -63,14 +63,25 @@ Backend project bootstrap.
 - Applied the initial migration to the development database.
 - Verified the database revision with `uv run alembic current`.
 - Verified schema synchronization with `uv run alembic check`; no upgrade operations remain.
+- Added the `AuthSession` SQLAlchemy model for persisted refresh-token sessions, including its
+  user relationship, unique token hash and `ON DELETE CASCADE` policy.
+- Registered `AuthSession` in `Base.metadata` and verified 16 mapped tables with Ruff and Pyright.
+- Documented `auth_session` and the JWT access-token plus refresh-token design in both data-model
+  documents.
+- Generated and reviewed the `auth_session` Alembic migration `d0650fd6697b_add_auth_session.py`.
+- Applied the `auth_session` migration to the development database.
+- Verified revision `d0650fd6697b` with `uv run alembic current` and schema synchronization with
+  `uv run alembic check`; no upgrade operations remain.
 
 ## Current task
 
-Begin backend module implementation now that the initial database schema is applied and verified.
+Implement the account authentication use cases on top of the persisted refresh-token sessions.
 
 ## Next tasks
 
-1. Define the first backend module implementation task.
+1. Implement account registration with email and password.
+2. Implement login with a short-lived access JWT and a persisted refresh token.
+3. Implement refresh-token rotation, logout and the authenticated-user dependency.
 
 ## Important rules
 
@@ -97,7 +108,8 @@ None.
 
 ## Handoff
 
-The account, catalog, planning and training models are registered in `Base.metadata`, with fifteen
-tables verified. The initial migration `ad71a65b7a73` is applied to the development database, and
-Alembic reports no pending operations. Begin the first backend module implementation task and update
-this file after completing it.
+The account, catalog, planning and training models plus `AuthSession` are registered in
+`Base.metadata`, with sixteen tables verified. The initial migration `ad71a65b7a73` and the
+`auth_session` migration `d0650fd6697b` are applied to the development database, and Alembic reports
+no pending operations. Continue with the account authentication use cases and update this file after
+completing each task.

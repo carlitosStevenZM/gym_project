@@ -67,6 +67,7 @@ class AppUser(Base):
     )
 
     weekly_trainings: Mapped[list[WeeklyTraining]] = relationship(back_populates="user")
+    auth_sessions: Mapped[list[AuthSession]] = relationship(back_populates="user")
 
 
 class AuthIdentity(Base):
@@ -157,3 +158,31 @@ class UserSettings(Base):
     )
 
     user: Mapped[AppUser] = relationship(back_populates="user_settings")
+
+
+class AuthSession(Base):
+    __tablename__ = "auth_session"
+    __table_args__ = (Index("ix_auth_session_user_id", "user_id"),)
+
+    id: Mapped[UUID] = mapped_column(
+        PostgresUUID(as_uuid=True), primary_key=True, nullable=False, default=uuid4
+    )
+    user_id: Mapped[UUID] = mapped_column(
+        ForeignKey("app_user.id", ondelete="CASCADE"), nullable=False
+    )
+    token_hash: Mapped[str] = mapped_column(Text, nullable=False, unique=True)
+    expires_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False
+    )
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
+    last_used_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True),
+        nullable=True,
+    )
+    revoked_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+
+    user: Mapped[AppUser] = relationship(back_populates="auth_sessions")

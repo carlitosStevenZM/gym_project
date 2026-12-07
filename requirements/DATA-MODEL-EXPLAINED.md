@@ -51,6 +51,7 @@ campo puede faltar.
 |---|---|---|
 | `app_user` | `deleted_at` | La cuenta sigue activa |
 | `auth_identity` | `provider_subject`, `password_hash`, `last_login_at` | Google y contraseña usan credenciales distintas; una identidad nueva aún no tiene login |
+| `auth_session` | `last_used_at`, `revoked_at` | El refresh token todavía no se ha usado o la sesión aún no se ha revocado |
 | `password_reset_token` | `used_at` | El token sigue sin usarse |
 | `user_settings` | Ninguno | La fila nace completa |
 | `weekly_training` | Ninguno | El plan tiene todos sus datos |
@@ -75,7 +76,7 @@ depende. No todas las relaciones se comportan igual:
 
 | Si se borra... | Los datos relacionados... | Porque... |
 |---|---|---|
-| Una cuenta | Se borran en cascada sus identidades, tokens, ajustes, planes, rutinas y sesiones | Es una eliminación física de la cuenta y sus datos son propiedad de esa persona |
+| Una cuenta | Se borran en cascada sus identidades, sesiones de refresh, tokens, ajustes, planes, rutinas y sesiones de entrenamiento | Es una eliminación física de la cuenta y sus datos son propiedad de esa persona |
 | Un entrenamiento semanal | Se borran sus siete días | Un día no existe fuera de su semana |
 | Una rutina asignada a un día | El día queda vacío: es descanso | El plan semanal se conserva |
 | Una rutina | Se borran sus configuraciones de ejercicios | Son parte de esa rutina |
@@ -118,6 +119,16 @@ Dos renglones, **un solo usuario**. Entraste con Google, después te creaste con
 Si la contraseña viviera dentro de `app_user`, el día que quisiéramos agregar "entrar con Apple" habría que meterle columnas nuevas al usuario. Así nada más se agrega un renglón.
 
 **`password_reset_token`** — *¿este link de "olvidé mi contraseña" sigue siendo válido?* Un renglón por cada vez que alguien pide recuperar su contraseña, con su fecha de vencimiento.
+
+**`auth_session`** — *¿cómo mantiene abierta la sesión la aplicación?*
+
+Cada renglón representa una sesión de refresh de un usuario, normalmente una instalación o un
+dispositivo. El access token es un JWT de corta duración; el refresh token dura más tiempo y se
+guarda en el móvil. La base de datos no guarda el token original: guarda únicamente su hash.
+
+Cuando el usuario cierra sesión, la aplicación marca `revoked_at`. Cuando usa el refresh token para
+obtener un access token nuevo, el token anterior se revoca y se crea otro. Así se puede cerrar o
+invalidar una sesión concreta sin invalidar las demás sesiones del usuario.
 
 **`user_settings`** — *¿cómo te gusta que se comporte la app?*
 

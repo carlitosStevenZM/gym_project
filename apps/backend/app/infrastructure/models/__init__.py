@@ -1,6 +1,7 @@
 from app.infrastructure.models.account import (
     AppUser,
     AuthIdentity,
+    AuthSession,
     PasswordResetToken,
     UserSettings,
 )
@@ -21,6 +22,7 @@ from app.infrastructure.models.training import (
 __all__ = [
     "AppUser",
     "AuthIdentity",
+    "AuthSession",
     "Base",
     "Exercise",
     "ExerciseRecord",
