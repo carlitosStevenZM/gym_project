@@ -88,6 +88,12 @@ Backend project bootstrap.
   mapping.
 - Manually verified successful registration, duplicate-email handling with `409`, and invalid-password
   handling with `422`. Ruff and Pyright pass.
+- Added the `LoginRequest` Pydantic schema with email normalization and password validation.
+- Added the `LoginCommand` and `LoginResult` application DTOs for access token, refresh token and
+  authenticated user data.
+- Added the repository query for a non-deleted user's password identity with its user eagerly loaded.
+- Verified the login preparation code with Ruff and Pyright; login execution and token issuance remain
+  pending.
 
 ## Current task
 
@@ -95,9 +101,10 @@ Implement login and token issuance for the account module.
 
 ## Next tasks
 
-1. Implement login with a short-lived access JWT.
-2. Create and persist refresh tokens in `auth_session`.
-3. Implement refresh-token rotation and logout.
+1. Implement the login use case and password verification.
+2. Configure short-lived access JWT issuance.
+3. Create and persist refresh tokens in `auth_session`.
+4. Implement refresh-token rotation and logout.
 
 ## Important rules
 
@@ -129,4 +136,5 @@ The account, catalog, planning and training models plus `AuthSession` are regist
 `auth_session` migration `d0650fd6697b` are applied to the development database, and Alembic reports
 no pending operations. Account registration is implemented and exposed at
 `/api/v1/auth/register`; its success, duplicate-email and invalid-password paths were verified
-manually. Continue with login and token issuance.
+manually. Login currently has its request schema, application DTOs and password-identity lookup;
+the login use case and token issuance are still pending.

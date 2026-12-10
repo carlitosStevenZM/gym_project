@@ -2,6 +2,7 @@ from uuid import UUID
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import joinedload
 
 from app.infrastructure.models import AppUser, AuthIdentity, UserSettings
 
@@ -44,3 +45,17 @@ class AccountRepository:
         )
         self.session.add(settings)
         return settings
+
+    async def find_password_identity_by_email(self, email: str) -> AuthIdentity | None:
+        result = await self.session.execute(
+            select(AuthIdentity)
+            .join(AuthIdentity.user)
+            .options(joinedload(AuthIdentity.user))
+            .where(
+                AppUser.email == email,
+                AppUser.deleted_at.is_(None),
+                AuthIdentity.provider == "password",
+            ),
+        )
+
+        return result.scalar_one_or_none()

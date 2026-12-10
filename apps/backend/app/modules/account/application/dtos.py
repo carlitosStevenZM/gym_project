@@ -14,3 +14,16 @@ class UserResult:
     id: UUID
     email: str
     display_name: str
+
+
+@dataclass(frozen=True, slots=True)
+class LoginCommand:
+    email: str
+    password: str
+
+
+@dataclass(frozen=True, slots=True)
+class LoginResult:
+    access_token: str
+    refresh_token: str
+    user: UserResult
