@@ -160,6 +160,7 @@ Every decision with its origin. The ones from the October 15 meeting are closed.
 | D50 | **The design system lives in this repo and is the third normative source**, after the SRS and the data model and before each app's own rules. It was designed as a published artifact and ported to `design-system/` on 10 Nov 2026; that artifact is frozen origin material â€” nothing reads from it and nothing is published back to it. `design-system/tokens.json` is the only place an interface value changes, and the system keeps its own numbered log, `DS`, for decisions about how the product looks | Nov 10, 2026 |
 | D51 | **Every foreign key has an explicit `ON DELETE` policy** recorded in `DATA-MODEL.md`: account-owned data cascades on physical account deletion, retained history uses `SET NULL` plus snapshots, dependent configuration uses `CASCADE`, and catalog references use `RESTRICT` or `SET NULL` as specified by the relationship | Dec 1, 2026 |
 | D52 | **An exercise may appear at most once in a routine.** `RoutineExercise` therefore enforces unique `(routine_id, exercise_id)` in addition to unique `position` within the routine | Dec 3, 2026 |
+| D53 | **The public HTTP API uses URL versioning under `/api/v1`.** Breaking API contract changes use a new major version path; compatible changes remain in the current version | Dec 10, 2026 |
 
 ---
 
@@ -511,6 +512,7 @@ All of them are cheap to reverse **as long as the model leaves the door open** â
 
 | Date | Version | Change |
 |---|---|---|
+| 2026-12-10 | v1.19 | API contract versioning is settled as **D53**: public HTTP endpoints use the `/api/v1` URL prefix, with new major paths for breaking changes |
 | 2026-12-03 | v1.18 | D23 is clarified and **D52** records that an exercise can appear only once per routine; the data model now enforces unique `(routine_id, exercise_id)` |
 | 2026-12-01 | v1.17 | Foreign-key deletion behavior is made explicit for every relationship (**D51**) and recorded in the data model and backend implementation rules |
 | 2026-11-10 | v1.16 | References to the backend contract (**D45**) and model constraints (**D46**) normalized across the requirements and backend documentation |
