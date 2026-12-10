@@ -9,6 +9,12 @@ document contains the reasoning behind it.
 The backend is a **modular monolith**: one FastAPI application, one deployable unit and one
 PostgreSQL database.
 
+## Public API versioning
+
+The public HTTP API uses URL versioning under `/api/v1` (SRS D53). Backend routers are mounted below
+that prefix, so the account registration route is exposed as `/api/v1/auth/register`. Breaking API
+contract changes use a new major version path, while compatible changes remain in the current version.
+
 ```text
 apps/backend/
 ├── app/

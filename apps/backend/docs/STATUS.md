@@ -1,6 +1,6 @@
 # Backend status
 
-Last updated: 2026-12-07
+Last updated: 2026-12-10
 
 ## Current phase
 
@@ -80,16 +80,24 @@ Backend project bootstrap.
   default settings without committing transactions.
 - Added the `pydantic[email]` extra for email validation and verified the account scaffolding with
   Ruff and Pyright.
+- Recorded backend API URL versioning as D53 in the SRS: public endpoints use `/api/v1` and breaking
+  changes use a new major version path.
+- Implemented `RegisterUserUseCase` with Argon2id password hashing and one transaction for the user,
+  password identity and default settings.
+- Added and mounted `POST /api/v1/auth/register` with request/response schemas and domain-error
+  mapping.
+- Manually verified successful registration, duplicate-email handling with `409`, and invalid-password
+  handling with `422`. Ruff and Pyright pass.
 
 ## Current task
 
-Implement the account registration use case using the account module scaffolding.
+Implement login and token issuance for the account module.
 
 ## Next tasks
 
-1. Implement `RegisterUserUseCase` with one transaction for user, identity and settings creation.
-2. Add the `POST /auth/register` router and map domain errors to HTTP responses.
-3. Verify registration manually before starting login and token issuance.
+1. Implement login with a short-lived access JWT.
+2. Create and persist refresh tokens in `auth_session`.
+3. Implement refresh-token rotation and logout.
 
 ## Important rules
 
@@ -119,5 +127,6 @@ None.
 The account, catalog, planning and training models plus `AuthSession` are registered in
 `Base.metadata`, with sixteen tables verified. The initial migration `ad71a65b7a73` and the
 `auth_session` migration `d0650fd6697b` are applied to the development database, and Alembic reports
-no pending operations. Account registration currently has its HTTP schemas, application DTOs,
-domain error and repository; the registration use case is still pending.
+no pending operations. Account registration is implemented and exposed at
+`/api/v1/auth/register`; its success, duplicate-email and invalid-password paths were verified
+manually. Continue with login and token issuance.
