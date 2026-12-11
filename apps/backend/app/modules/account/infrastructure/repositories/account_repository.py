@@ -1,10 +1,11 @@
+from datetime import datetime
 from uuid import UUID
 
-from sqlalchemy import select
+from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import joinedload
 
-from app.infrastructure.models import AppUser, AuthIdentity, UserSettings
+from app.infrastructure.models import AppUser, AuthIdentity, AuthSession, UserSettings
 
 
 class AccountRepository:
@@ -16,6 +17,17 @@ class AccountRepository:
             select(AppUser).where(AppUser.email == email)
         )
         return result.scalar_one_or_none()
+
+    def add_auth_session(
+        self, user_id: UUID, token_hash: str, expires_at: datetime
+    ) -> AuthSession:
+        auth_session = AuthSession(
+            user_id=user_id,
+            token_hash=token_hash,
+            expires_at=expires_at,
+        )
+        self.session.add(auth_session)
+        return auth_session
 
     def add_user(self, email: str, display_name: str) -> AppUser:
         user = AppUser(email=email, display_name=display_name)
@@ -59,3 +71,14 @@ class AccountRepository:
         )
 
         return result.scalar_one_or_none()
+
+    async def mark_identity_logged_in(
+        self,
+        identity_id: UUID,
+        logged_in_at: datetime,
+    ) -> None:
+        await self.session.execute(
+            update(AuthIdentity)
+            .where(AuthIdentity.id == identity_id)
+            .values(last_login_at=logged_in_at)
+        )

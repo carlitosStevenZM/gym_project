@@ -1,6 +1,6 @@
 # Backend status
 
-Last updated: 2026-12-10
+Last updated: 2026-12-11
 
 ## Current phase
 
@@ -92,19 +92,22 @@ Backend project bootstrap.
 - Added the `LoginCommand` and `LoginResult` application DTOs for access token, refresh token and
   authenticated user data.
 - Added the repository query for a non-deleted user's password identity with its user eagerly loaded.
-- Verified the login preparation code with Ruff and Pyright; login execution and token issuance remain
-  pending.
+- Added JWT settings, access-token generation and opaque refresh-token generation with SHA-256 hashes.
+- Implemented `LoginUserUseCase` with password verification, `last_login_at` updates and persisted
+  refresh-token sessions.
+- Added and mounted `POST /api/v1/auth/login`, returning access token, refresh token and user data;
+  invalid credentials map to `401`.
+- Manually verified login and inspected the access-token claims. Ruff and Pyright pass.
 
 ## Current task
 
-Implement login and token issuance for the account module.
+Complete the refresh-token lifecycle for the account module.
 
 ## Next tasks
 
-1. Implement the login use case and password verification.
-2. Configure short-lived access JWT issuance.
-3. Create and persist refresh tokens in `auth_session`.
-4. Implement refresh-token rotation and logout.
+1. Implement `POST /api/v1/auth/refresh` with refresh-token rotation.
+2. Implement `POST /api/v1/auth/logout` and session revocation.
+3. Add the authenticated-user dependency for protected endpoints.
 
 ## Important rules
 
@@ -136,5 +139,5 @@ The account, catalog, planning and training models plus `AuthSession` are regist
 `auth_session` migration `d0650fd6697b` are applied to the development database, and Alembic reports
 no pending operations. Account registration is implemented and exposed at
 `/api/v1/auth/register`; its success, duplicate-email and invalid-password paths were verified
-manually. Login currently has its request schema, application DTOs and password-identity lookup;
-the login use case and token issuance are still pending.
+manually. Login is implemented at `/api/v1/auth/login`, including password verification, access JWT
+issuance and persisted refresh-token creation. Continue with refresh-token rotation and logout.
