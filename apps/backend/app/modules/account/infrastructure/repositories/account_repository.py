@@ -82,3 +82,29 @@ class AccountRepository:
             .where(AuthIdentity.id == identity_id)
             .values(last_login_at=logged_in_at)
         )
+
+    async def find_active_auth_session(
+        self,
+        token_hash: str,
+        now: datetime,
+    ) -> AuthSession | None:
+        result = await self.session.execute(
+            select(AuthSession)
+            .join(AuthSession.user)
+            .options(joinedload(AuthSession.user))
+            .where(
+                AuthSession.token_hash == token_hash,
+                AuthSession.expires_at > now,
+                AuthSession.revoked_at.is_(None),
+                AppUser.deleted_at.is_(None),
+            )
+        )
+
+        return result.scalar_one_or_none()
+
+    async def revoke_auth_session(self, session_id: UUID, revoked_at: datetime) -> None:
+        await self.session.execute(
+            update(AuthSession)
+            .where(AuthSession.id == session_id)
+            .values(revoked_at=revoked_at, last_used_at=revoked_at)
+        )

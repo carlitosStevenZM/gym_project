@@ -8,18 +8,22 @@ from app.infrastructure.database import get_session
 from app.modules.account.api.schemas import (
     LoginRequest,
     LoginResponse,
+    RefreshRequest,
     RegisterRequest,
     UserResponse,
 )
 from app.modules.account.application.dtos import (
     LoginCommand,
+    RefreshTokenCommand,
     RegisterUserCommand,
 )
 from app.modules.account.application.login_user import LoginUserUseCase
+from app.modules.account.application.refresh_token import RefreshTokenUseCase
 from app.modules.account.application.register_user import RegisterUserUseCase
 from app.modules.account.domain.errors import (
     EmailAlreadyRegisteredError,
     InvalidCredentialsError,
+    InvalidRefreshTokenError,
 )
 
 router = APIRouter()
@@ -80,6 +84,36 @@ async def login_user(
             },
         )
 
+    return LoginResponse(
+        access_token=result.access_token,
+        refresh_token=result.refresh_token,
+        user=UserResponse(
+            id=result.user.id,
+            email=result.user.email,
+            display_name=result.user.display_name,
+        ),
+    )
+
+
+@router.post("/refresh", response_model=LoginResponse)
+async def refresh_session(
+    request: RefreshRequest, session: Annotated[AsyncSession, Depends(get_session)]
+) -> LoginResponse | JSONResponse:
+    command = RefreshTokenCommand(refresh_token=request.refresh_token)
+    use_case = RefreshTokenUseCase(session)
+
+    try:
+        result = await use_case.execute(command)
+    except InvalidRefreshTokenError:
+        return JSONResponse(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            content={
+                "error": {
+                    "code": "invalid_refresh_token",
+                    "message": "El refresh token no es válido",
+                },
+            },
+        )
     return LoginResponse(
         access_token=result.access_token,
         refresh_token=result.refresh_token,

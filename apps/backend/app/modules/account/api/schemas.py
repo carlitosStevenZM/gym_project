@@ -46,3 +46,7 @@ class LoginResponse(BaseModel):
     refresh_token: str
     token_type: Literal["bearer"] = "bearer"
     user: UserResponse
+
+
+class RefreshRequest(BaseModel):
+    refresh_token: str = Field(min_length=1)
