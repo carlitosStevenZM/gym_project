@@ -4,3 +4,7 @@ class EmailAlreadyRegisteredError(Exception):
 
 class InvalidCredentialsError(Exception):
     """Raised when login credentials are invalid"""
+
+
+class InvalidRefreshTokenError(Exception):
+    """Raised when a refresh token is invalid, expired or revoked"""

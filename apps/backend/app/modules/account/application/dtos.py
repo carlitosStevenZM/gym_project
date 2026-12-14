@@ -27,3 +27,8 @@ class LoginResult:
     access_token: str
     refresh_token: str
     user: UserResult
+
+
+@dataclass(frozen=True, slots=True)
+class RefreshTokenCommand:
+    refresh_token: str
